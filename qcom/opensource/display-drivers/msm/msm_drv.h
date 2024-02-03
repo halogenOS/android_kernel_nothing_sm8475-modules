@@ -256,6 +256,8 @@ enum msm_mdp_conn_property {
 	CONNECTOR_PROP_WB_USAGE_TYPE,
 	CONNECTOR_PROP_WB_ROT_TYPE,
 	CONNECTOR_PROP_WB_ROT_BYTES_PER_CLK,
+//Hansel.Han@Display, add for fingerprint hbm set @{
+	CONNECTOR_PROP_FINGER_FLAG,
 
 	/* total # of properties */
 	CONNECTOR_PROP_COUNT
