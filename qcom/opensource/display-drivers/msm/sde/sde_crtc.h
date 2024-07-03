@@ -586,6 +586,7 @@ struct sde_crtc_state {
 	struct sde_line_insertion_param line_insertion;
 	bool hwfence_in_fences_set;
 	bool fod_dim_valid;
+	bool color_invert_on;
 };
 
 enum sde_crtc_irq_state {
