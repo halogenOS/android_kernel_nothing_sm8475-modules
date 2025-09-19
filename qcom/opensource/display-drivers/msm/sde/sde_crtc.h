@@ -585,8 +585,9 @@ struct sde_crtc_state {
 	bool cont_splash_populated;
 	struct sde_line_insertion_param line_insertion;
 	bool hwfence_in_fences_set;
-	bool fod_dim_valid;
 	bool color_invert_on;
+	bool fod_pressed;
+	bool fod_dim_valid;
 };
 
 enum sde_crtc_irq_state {
