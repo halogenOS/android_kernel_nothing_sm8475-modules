@@ -26,7 +26,18 @@
 #define RMNET_INGRESS_FORMAT_DL_MARKER_V1       BIT(30)
 #define RMNET_INGRESS_FORMAT_DL_MARKER_V2       BIT(29)
 
+/* Bits 0-3 of the rmnet flag word are shared with uapi/linux/if_link.h, but
+ * bits 4-6 belong to this out-of-tree stack and are assigned differently from
+ * the in-tree driver, which claims bit 4 for INGRESS_MAP_CKSUMV5. CONFIG_RMNET
+ * is not enabled on this target, so the layout below is the authoritative one;
+ * override the uapi definition explicitly instead of depending on include
+ * order, which would otherwise decide whether bit 4 means checksum-v5 or
+ * coalescing.
+ */
 #define RMNET_FLAGS_INGRESS_COALESCE            BIT(4)
+#ifdef RMNET_FLAGS_INGRESS_MAP_CKSUMV5
+#undef RMNET_FLAGS_INGRESS_MAP_CKSUMV5
+#endif
 #define RMNET_FLAGS_INGRESS_MAP_CKSUMV5         BIT(5)
 #define RMNET_FLAGS_EGRESS_MAP_CKSUMV5          BIT(6)
 
