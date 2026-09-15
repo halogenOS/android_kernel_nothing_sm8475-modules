@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
+ifeq ($(CONFIG_ARCH_WAIPIO), y)
+include $(WLAN_PLATFORM_ROOT)/cnss2/waipio_gki_defconfig
+endif
+
 ifeq ($(CONFIG_ARCH_PARROT), y)
 include $(WLAN_PLATFORM_ROOT)/cnss2/parrot_gki_defconfig
 endif
