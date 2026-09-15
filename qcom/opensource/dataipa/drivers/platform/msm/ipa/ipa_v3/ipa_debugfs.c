@@ -4290,6 +4290,11 @@ EXPORT_SYMBOL(ipa3_eth_debugfs_add_node);
 
 #else /* !CONFIG_DEBUG_FS */
 #define INVALID_NO_OF_CHAR (-1)
+/* Only the debugfs side of the file includes the header that declares this,
+ * and the stub below ignores the argument, so a forward declaration is enough
+ * to keep it out of the stub's own scope.
+ */
+struct ipa_eth_client;
 void ipa3_debugfs_init(void) {}
 void ipa3_debugfs_remove(void) {}
 int _ipa_read_ep_reg_v3_0(char *buf, int max_len, int pipe)
@@ -4301,5 +4306,5 @@ int _ipa_read_ep_reg_v4_0(char *buf, int max_len, int pipe)
 	return INVALID_NO_OF_CHAR;
 }
 void ipa3_eth_debugfs_init(void) {}
-void ipa3_eth_debugfs_add(struct ipa_eth_client *client) {}
+void ipa3_eth_debugfs_add_node(struct ipa_eth_client *client) {}
 #endif
