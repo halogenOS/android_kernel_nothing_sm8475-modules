@@ -17,6 +17,13 @@
  * PERFORMANCE OF THIS SOFTWARE.
  */
 
+/* hif_main.h declares athdiag_procfs_init() and athdiag_procfs_remove(), and
+ * both arms of the conditional below define them, so it has to be visible to
+ * the stub arm as well or it builds without a prototype in scope.
+ */
+#include "hif.h"
+#include "hif_main.h"
+
 #if defined(CONFIG_ATH_PROCFS_DIAG_SUPPORT)
 #include <linux/module.h>       /* Specifically, a module */
 #include <linux/kernel.h>       /* We're doing kernel work */
