@@ -1148,7 +1148,7 @@ static void _sde_connector_set_brightness_work(struct work_struct *work)
 	bd = c_conn->bl_device;
 
 	//SDE_ATRACE_BEGIN("_sde_connector_set_brightness_work");
-	sde_kms = _sde_connector_get_kms(&c_conn->base);
+	sde_kms = sde_connector_get_kms(&c_conn->base);
 	if (!sde_kms) {
 		SDE_ERROR("invalid kms\n");
 		return;
@@ -2754,7 +2754,7 @@ ssize_t nt_tx_cmd(struct sde_connector *c_conn, const char *buf, size_t count)
 	int rc = 0, strtoint = 0;
 	u32 buf_size = 0;
 
-	sde_kms = _sde_connector_get_kms(&c_conn->base);
+	sde_kms = sde_connector_get_kms(&c_conn->base);
 	if (!sde_kms) {
 		SDE_ERROR("invalid kms\n");
 		return -EINVAL;
@@ -2895,7 +2895,7 @@ ssize_t nt_rx_cmd(struct sde_connector *c_conn, const char *buf, size_t count)
 
 	mutex_lock(&c_conn->lock);
 	c_conn->rx_len = c_conn->ops.cmd_receive(c_conn->display, buffer + 1,
-			buf_size - 1, c_conn->cmd_rx_buf, buffer[0]);
+			buf_size - 1, c_conn->cmd_rx_buf, buffer[0], NULL);
 	mutex_unlock(&c_conn->lock);
 
 	if (c_conn->rx_len <= 0)

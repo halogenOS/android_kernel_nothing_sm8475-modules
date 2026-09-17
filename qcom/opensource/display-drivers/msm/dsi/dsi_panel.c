@@ -3825,8 +3825,11 @@ ssize_t sysfs_force_fod_ui_write(struct device *dev,
 {
 	struct dsi_display *display = dev_get_drvdata(dev);
 	struct dsi_panel *panel = display->panel;
+	int rc;
 
-	kstrtobool(buf, &panel->force_fod_ui);
+	rc = kstrtobool(buf, &panel->force_fod_ui);
+	if (rc)
+		return rc;
 
 	return count;
 }
