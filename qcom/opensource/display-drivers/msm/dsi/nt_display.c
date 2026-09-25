@@ -29,7 +29,8 @@ extern struct sde_connector *panel_feature_sde_conn;
 int nt_display_alloc_sfm_cmd_packets(struct dsi_display_refresh_rate_cmd_set *cmd,
 					u32 packet_count)
 {
-	cmd->cmds = kzalloc(packet_count, GFP_KERNEL);
+	/* packet_count characters of command text, plus its terminator */
+	cmd->cmds = kzalloc(packet_count + 1, GFP_KERNEL);
 	if (!cmd->cmds)
 		return -ENOMEM;
 
@@ -64,7 +65,7 @@ int nt_display_parse_switch_cmds(struct dsi_panel *panel)
 			continue;
 		}
 
-		strcpy(panel->nt_cmd_sets[i].cmds, string);
+		strscpy(panel->nt_cmd_sets[i].cmds, string, packet_count + 1);
 	}
 
 	return rc;
