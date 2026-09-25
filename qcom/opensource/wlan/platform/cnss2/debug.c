@@ -1186,10 +1186,15 @@ int cnss_debugfs_create(struct cnss_plat_data *plat_priv)
 	else
 		snprintf(name, CNSS_FS_NAME_SIZE, CNSS_FS_NAME);
 
+	/*
+	 * debugfs is optional: a kernel built with DEBUG_FS_ALLOW_NONE refuses
+	 * every node, and that must not take the WLAN platform driver with it.
+	 */
 	root_dentry = debugfs_create_dir(name, 0);
 	if (IS_ERR(root_dentry)) {
-		ret = PTR_ERR(root_dentry);
-		cnss_pr_err("Unable to create debugfs %d\n", ret);
+		cnss_pr_info("No debugfs (%ld), continuing without it\n",
+			     PTR_ERR(root_dentry));
+		plat_priv->root_dentry = NULL;
 		goto out;
 	}
 
