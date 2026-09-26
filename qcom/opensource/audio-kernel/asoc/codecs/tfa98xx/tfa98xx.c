@@ -5488,8 +5488,7 @@ void tfa98xx_set_vendor_info(int id, char *chip){
 
 #endif /*ENABLE_IOCTRL_INTERFACE*/
 
-static int tfa98xx_i2c_probe(struct i2c_client *i2c,
-	const struct i2c_device_id *id)
+static int tfa98xx_i2c_probe(struct i2c_client *i2c)
 {
 	struct snd_soc_dai_driver *dai	= NULL;
 	struct tfa98xx *tfa98xx 		= NULL;
@@ -5773,7 +5772,7 @@ static int tfa98xx_i2c_probe(struct i2c_client *i2c,
 	return 0;
 }
 
-static int tfa98xx_i2c_remove(struct i2c_client *i2c)
+static void tfa98xx_i2c_remove(struct i2c_client *i2c)
 {
 	struct tfa98xx *tfa98xx = i2c_get_clientdata(i2c);
 
@@ -5827,7 +5826,6 @@ static int tfa98xx_i2c_remove(struct i2c_client *i2c)
 	}
 	mutex_unlock(&tfa98xx_mutex);
 
-	return 0;
 }
 
 static const struct i2c_device_id tfa98xx_i2c_id[] = {
