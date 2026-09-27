@@ -213,7 +213,7 @@ loop:
 		 */
 		if (file->f_mode & mask)
 			file = NULL;
-		else if (!get_file_rcu_many(file, refs))
+		else if (!atomic_long_add_unless(&file->f_count, refs, 0))
 			goto loop;
 	}
 	rcu_read_unlock();

@@ -7,6 +7,7 @@
 #include <linux/rpmsg.h>
 #include <linux/of_platform.h>
 #include <linux/of_fdt.h>
+#include <linux/firmware/qcom/qcom_scm.h>
 #include <soc/qcom/secure_buffer.h>
 #include "msm_cvp_core.h"
 #include "msm_cvp.h"
@@ -136,13 +137,31 @@ exit:
 	return rc;
 }
 
+/* hyp_assign_phys() is gone on 6.6; the SCM call takes a source VM mask. */
+static int cvp_assign_mem(u64 addr, u32 size, const int *src, int nsrc,
+			  const int *dst, const int *perm, int ndst)
+{
+	struct qcom_scm_vmperm newvm[DSP_VM_NUM];
+	u64 srcvm = 0;
+	int i;
+
+	for (i = 0; i < nsrc; i++)
+		srcvm |= BIT(src[i]);
+	for (i = 0; i < ndst; i++) {
+		newvm[i].vmid = dst[i];
+		newvm[i].perm = perm[i];
+	}
+
+	return qcom_scm_assign_mem(addr, size, &srcvm, newvm, ndst);
+}
+
 static int cvp_hyp_assign_to_dsp(uint64_t addr, uint32_t size)
 {
 	int rc = 0;
 	struct cvp_dsp_apps *me = &gfa_cv;
 
 	if (!me->hyp_assigned) {
-		rc = hyp_assign_phys(addr, size, hlosVM, HLOS_VM_NUM, dspVM,
+		rc = cvp_assign_mem(addr, size, hlosVM, HLOS_VM_NUM, dspVM,
 			dspVMperm, DSP_VM_NUM);
 		if (rc) {
 			dprintk(CVP_ERR, "%s failed. rc=%d\n", __func__, rc);
@@ -162,7 +181,7 @@ static int cvp_hyp_assign_from_dsp(void)
 	struct cvp_dsp_apps *me = &gfa_cv;
 
 	if (me->hyp_assigned) {
-		rc = hyp_assign_phys(me->addr, me->size, dspVM, DSP_VM_NUM,
+		rc = cvp_assign_mem(me->addr, me->size, dspVM, DSP_VM_NUM,
 				hlosVM, hlosVMperm, HLOS_VM_NUM);
 		if (rc) {
 			dprintk(CVP_ERR, "%s failed. rc=%d\n", __func__, rc);
@@ -1944,7 +1963,6 @@ wait_dsp:
 	goto wait_dsp;
 exit:
 	dprintk(CVP_DBG, "dsp thread exit\n");
-	do_exit(rc);
 	return rc;
 }
 
