@@ -290,5 +290,10 @@ camera-$(CONFIG_SPECTRA_TFE) += \
 
 camera-y += drivers/camera_main.o
 
+# The uAPI structures end in one-element arrays that CamX fills with more
+# entries; the driver indexes past [0] throughout, so array-bounds checking
+# would trap on normal use.
+UBSAN_SANITIZE := n
+
 obj-m += camera.o
 BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/camera.ko
