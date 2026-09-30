@@ -6,7 +6,7 @@
 #ifndef __SMCI_CLIENTENV_H
 #define __SMCI_CLIENTENV_H
 
-#include <soc/qcom/smci_object.h>
+#include "smci_object.h"
 
 #define SMCI_CLIENTENV_OP_OPEN 0
 #define SMCI_CLIENTENV_OP_REGISTERLEGACY 1

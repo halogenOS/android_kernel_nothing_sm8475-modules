@@ -15,7 +15,7 @@
 #include <linux/fs.h>
 #include <linux/anon_inodes.h>
 #include <linux/hashtable.h>
-#include <linux/smcinvoke.h>
+#include "smcinvoke.h"
 #include <linux/cdev.h>
 #include <linux/uaccess.h>
 #include <linux/dma-buf.h>
@@ -26,14 +26,15 @@
 #include <linux/mem-buf.h>
 #include <linux/of_platform.h>
 #include <linux/firmware.h>
-#include <linux/qcom_scm.h>
+#include <linux/firmware/qcom/qcom_scm.h>
 #include <linux/freezer.h>
 #include <asm/cacheflush.h>
 #include <soc/qcom/qseecomi.h>
 #include <linux/qtee_shmbridge.h>
-#include <soc/qcom/smci_object.h>
-#include <misc/qseecom_kernel.h>
-#include <soc/qcom/smci_clientenv.h>
+#include "smci_object.h"
+#include <linux/qseecom_kernel.h>
+#include "smci_clientenv.h"
+#include "smcinvoke_helper.h"
 
 #define CREATE_TRACE_POINTS
 #include "trace_smcinvoke.h"
@@ -172,7 +173,6 @@ static uint16_t g_last_mem_rgn_id, g_last_mem_map_obj_id;
 static size_t g_max_cb_buf_size = SMCINVOKE_TZ_MIN_BUF_SIZE;
 static unsigned int cb_reqs_inflight;
 static bool legacy_smc_call;
-static bool smc_clock_support;
 static int invoke_cmd;
 
 static long smcinvoke_ioctl(struct file *, unsigned int, unsigned long);
@@ -214,7 +214,7 @@ struct smcinvoke_msg_hdr {
 struct smcinvoke_tzcb_req {
 	int32_t result;
 	struct smcinvoke_msg_hdr hdr;
-	union smcinvoke_tz_args args[0];
+	union smcinvoke_tz_args args[];
 };
 
 struct smcinvoke_file_data {
@@ -469,7 +469,7 @@ static void smcinvoke_shmbridge_post_process(void)
 			do {
 				ret = qtee_shmbridge_deregister(handle);
 				if (unlikely(ret)) {
-					pr_err("SHM failed: ret:%d ptr:0x%x h:%#llx\n",
+					pr_err("SHM failed: ret:%d ptr:%pK h:%#llx\n",
 							ret,
 							dmabuf_to_free,
 							handle);
@@ -671,10 +671,10 @@ static inline void free_mem_obj_locked(struct smcinvoke_mem_obj *mem_obj)
 	if (is_bridge_created)
 		ret = qtee_shmbridge_deregister(shmbridge_handle);
 	if (ret) {
-		pr_err("Error:%d delete bridge failed leaking memory 0x%x\n",
+		pr_err("Error:%d delete bridge failed leaking memory %pK\n",
 				ret, dmabuf_to_free);
 		if (ret == -EBUSY) {
-			pr_err("EBUSY: we postpone it 0x%x\n",
+			pr_err("EBUSY: we postpone it %pK\n",
 					dmabuf_to_free);
 			entry = kzalloc(sizeof(*entry), GFP_KERNEL);
 			if (entry) {
@@ -1227,7 +1227,7 @@ static int32_t smcinvoke_map_mem_region(void *buf, size_t buf_len)
 
 		sgt = dma_buf_map_attachment(buf_attach, DMA_BIDIRECTIONAL);
 		if (IS_ERR(sgt)) {
-			pr_err("mapping dma buffers failed, ret: %d\n",
+			pr_err("mapping dma buffers failed, ret: %ld\n",
 					PTR_ERR(sgt));
 			ret = SMCI_OBJECT_ERROR_KMEM;
 			goto out;
@@ -1398,7 +1398,7 @@ static void process_tzcb_req(void *buf, size_t buf_len, struct file **arr_filp)
 	struct smcinvoke_server_info *srvr_info = NULL;
 
 	if (buf_len < sizeof(struct smcinvoke_tzcb_req)) {
-		pr_err("smaller buffer length : %u\n", buf_len);
+		pr_err("smaller buffer length : %zu\n", buf_len);
 		return;
 	}
 
@@ -1702,7 +1702,7 @@ static int prepare_send_scm_msg(const uint8_t *in_buf, phys_addr_t in_paddr,
 		struct qtee_shm *in_shm, struct qtee_shm *out_shm,
 		bool retry)
 {
-	int ret = 0, cmd, retry_count = 0, ret_smc_clk = 0;
+	int ret = 0, cmd, retry_count = 0;
 	u64 response_type;
 	unsigned int data;
 	struct file *arr_filp[SMCI_OBJECT_COUNTS_MAX_OO] = {NULL};
@@ -1726,32 +1726,9 @@ static int prepare_send_scm_msg(const uint8_t *in_buf, phys_addr_t in_paddr,
 		mutex_lock(&g_smcinvoke_lock);
 
 		do {
-			/*
-			 * If clock-support is enabled for smcinvoke,
-			 * a notification will be sent to qseecom to enable/disable
-			 * clocks when smcinvoke sends an invoke command
-			 */
-			if (smc_clock_support) {
-				ret_smc_clk = qseecom_set_msm_bus_request_from_smcinvoke(HIGH);
-				if (ret_smc_clk) {
-					pr_err("Clock enablement failed, ret: %d\n",
-							ret_smc_clk);
-					ret = -EPERM;
-					break;
-				}
-			}
 			ret = invoke_cmd_handler(cmd, in_paddr, in_buf_len, out_buf,
 					out_paddr, out_buf_len, &req->result,
 					&response_type, &data, in_shm, out_shm);
-			if (smc_clock_support) {
-				ret_smc_clk = qseecom_set_msm_bus_request_from_smcinvoke(INACTIVE);
-				if (ret_smc_clk) {
-					pr_err("smc_clock enablement failed, ret: %d\n",
-							ret_smc_clk);
-					ret = -EPERM;
-					break;
-				}
-			}
 
 			if (ret == -EBUSY) {
 				pr_err("Secure side is busy,will retry after 30 ms, retry_count = %d\n",
@@ -2799,7 +2776,7 @@ int smcinvoke_release_filp(struct file *filp)
 		mutex_lock(&object_postprocess_lock);
 		list_add_tail(&entry->list, &g_object_postprocess);
 		mutex_unlock(&object_postprocess_lock);
-		pr_debug("Object release list: added a handle:0x%lx\n", tzhandle);
+		pr_debug("Object release list: added a handle:0x%x\n", tzhandle);
 		__wakeup_postprocess_kthread(&smcinvoke[OBJECT_WORKER_THREAD]);
 	}
 out:
@@ -2875,7 +2852,7 @@ static int smcinvoke_probe(struct platform_device *pdev)
 		pr_err("chrdev_region failed %d for %s\n", rc, SMCINVOKE_DEV);
 		goto exit_destroy_wkthread;
 	}
-	driver_class = class_create(THIS_MODULE, SMCINVOKE_DEV);
+	driver_class = class_create(SMCINVOKE_DEV);
 	if (IS_ERR(driver_class)) {
 		rc = -ENOMEM;
 		pr_err("class_create failed %d\n", rc);
@@ -2899,8 +2876,10 @@ static int smcinvoke_probe(struct platform_device *pdev)
 		goto exit_destroy_device;
 	}
 	smcinvoke_pdev = pdev;
-	smc_clock_support = of_property_read_bool((&pdev->dev)->of_node,
-			"qcom,clock-support");
+
+	rc = get_qseecom_kernel_fun_ops();
+	if (rc)
+		pr_err("failed to provide qseecom kernel func ops %d\n", rc);
 
 	return 0;
 
@@ -2979,3 +2958,5 @@ module_exit(smcinvoke_exit);
 
 MODULE_LICENSE("GPL v2");
 MODULE_DESCRIPTION("SMC Invoke driver");
+MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+MODULE_IMPORT_NS(DMA_BUF);

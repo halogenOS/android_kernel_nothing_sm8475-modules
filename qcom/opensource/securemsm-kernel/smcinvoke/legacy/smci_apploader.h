@@ -6,7 +6,7 @@
 #ifndef __SMCI_APPLOADER_H
 #define __SMCI_APPLOADER_H
 
-#include <soc/qcom/smci_object.h>
+#include "smci_object.h"
 
 #define SMCI_APPLOADER_ERROR_INVALID_BUFFER INT32_C(10)
 #define SMCI_APPLOADER_ERROR_PIL_ROLLBACK_FAILURE INT32_C(11)

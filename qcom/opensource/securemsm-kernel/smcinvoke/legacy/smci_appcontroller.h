@@ -6,7 +6,7 @@
 #ifndef __SMCI_APPCONTROLLER_H
 #define __SMCI_APPCONTROLLER_H
 
-#include <soc/qcom/smci_object.h>
+#include "smci_object.h"
 
 #define SMCI_APPCONTROLLER_CBO_INTERFACE_WAIT UINT32_C(1)
 

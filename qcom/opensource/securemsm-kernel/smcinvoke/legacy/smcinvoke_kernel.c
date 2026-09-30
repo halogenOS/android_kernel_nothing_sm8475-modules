@@ -13,20 +13,18 @@
 #include <linux/slab.h>
 #include <linux/firmware.h>
 #include <linux/elf.h>
-#include <linux/smcinvoke.h>
+#include "smcinvoke.h"
 
 #include "smcinvoke_helper.h"
-#include <soc/qcom/smci_apploader.h>
-#include <soc/qcom/smci_appcontroller.h>
-#include <soc/qcom/smci_clientenv.h>
-#include <soc/qcom/smci_opener.h>
+#include "smci_apploader.h"
+#include "smci_appcontroller.h"
+#include "smci_clientenv.h"
+#include "smci_opener.h"
 
-#if !IS_ENABLED(CONFIG_QSEECOM)
 #include <linux/qseecom.h>
-#include <misc/qseecom_kernel.h>
+#include <linux/qseecom_kernel.h>
 #include "smci_qseecomcompat.h"
 #include "smci_qseecomcompatapploader.h"
-#endif
 
 const uint32_t smci_qseecomcompatapploader_uid = 122;
 
@@ -79,7 +77,7 @@ static void tzobject_delete(struct kref *refs)
 	 * free filp and ask TZ to release object, then call _close_fd()
 	 */
 	smcinvoke_release_from_kernel_client(me->fd);
-	__close_fd(current->files, me->fd);
+	close_fd(me->fd);
 	kfree(me);
 }
 
@@ -251,8 +249,8 @@ static int invoke_over_smcinvoke(void *cxt,
 			struct smcinvoke_obj obj = argptr[i].o;
 
 			if (obj.fd >= 0) {
-				pr_err("Close OO[%zu].fd = %d\n", i, obj.fd);
-				__close_fd(current->files, obj.fd);
+				pr_err("Close OO[%zu].fd = %lld\n", i, obj.fd);
+				close_fd(obj.fd);
 			}
 		}
 		ret = SMCI_OBJECT_ERROR_KMEM;
@@ -273,12 +271,12 @@ static int get_root_obj(struct smci_object *rootObj)
 
 	ret = get_root_fd(&root_fd);
 	if (ret) {
-		pr_err("Failed to get root fd, ret = %d\n");
+		pr_err("Failed to get root fd, ret = %d\n", ret);
 		return ret;
 	}
 	*rootObj = tzobject_new(root_fd);
 	if (SMCI_OBJECT_IS_NULL(*rootObj)) {
-		__close_fd(current->files, root_fd);
+		close_fd(root_fd);
 		ret = -ENOMEM;
 	}
 	return ret;
@@ -309,8 +307,6 @@ int32_t get_client_env_object(struct smci_object *client_env_obj)
 	return ret;
 }
 EXPORT_SYMBOL(get_client_env_object);
-
-#if !IS_ENABLED(CONFIG_QSEECOM)
 
 static int load_app(struct qseecom_compat_context *cxt, const char *app_name)
 {
@@ -360,13 +356,13 @@ exit_release_shm:
 	return ret;
 }
 
-int qseecom_start_app(struct qseecom_handle **handle,
+static int __qseecom_start_app(struct qseecom_handle **handle,
 					char *app_name, uint32_t size)
 {
 	int ret = 0;
 	struct qseecom_compat_context *cxt = NULL;
 
-	pr_warn("%s, start app %s, size %zu\n",
+	pr_warn("%s, start app %s, size %u\n",
 		__func__, app_name, size);
 	if (app_name == NULL || handle == NULL) {
 		pr_err("app_name is null or invalid handle\n");
@@ -429,9 +425,8 @@ exit_free_cxt:
 
 	return ret;
 }
-EXPORT_SYMBOL(qseecom_start_app);
 
-int qseecom_shutdown_app(struct qseecom_handle **handle)
+static int __qseecom_shutdown_app(struct qseecom_handle **handle)
 {
 	struct qseecom_compat_context *cxt =
 		(struct qseecom_compat_context *)(*handle);
@@ -449,9 +444,8 @@ int qseecom_shutdown_app(struct qseecom_handle **handle)
 	*handle = NULL;
 	return 0;
 }
-EXPORT_SYMBOL(qseecom_shutdown_app);
 
-int qseecom_send_command(struct qseecom_handle *handle, void *send_buf,
+static int __qseecom_send_command(struct qseecom_handle *handle, void *send_buf,
 			uint32_t sbuf_len, void *resp_buf, uint32_t rbuf_len)
 {
 	struct qseecom_compat_context *cxt =
@@ -462,7 +456,7 @@ int qseecom_send_command(struct qseecom_handle *handle, void *send_buf,
 		__func__, sbuf_len, rbuf_len);
 
 	if (!handle || !send_buf || !resp_buf || !sbuf_len || !rbuf_len) {
-		pr_err("One of params is invalid. %s, handle %x, send_buf %x,resp_buf %x,sbuf_len %u, rbuf_len %u\n",
+		pr_err("One of params is invalid. %s, handle %pK, send_buf %pK,resp_buf %pK,sbuf_len %u, rbuf_len %u\n",
 			 __func__, handle, send_buf, resp_buf, sbuf_len, rbuf_len);
 		return -EINVAL;
 	}
@@ -476,5 +470,23 @@ int qseecom_send_command(struct qseecom_handle *handle, void *send_buf,
 				  SMCI_OBJECT_NULL, SMCI_OBJECT_NULL,
 				  SMCI_OBJECT_NULL, SMCI_OBJECT_NULL);
 }
-EXPORT_SYMBOL(qseecom_send_command);
-#endif
+
+static int __qseecom_process_listener_from_smcinvoke(uint32_t *result,
+		u64 *response_type, unsigned int *data)
+{
+	pr_debug("%s is not served by the smcinvoke compat layer\n", __func__);
+	return -EOPNOTSUPP;
+}
+
+static const struct qseecom_drv_ops qseecom_driver_ops = {
+	.qseecom_send_command = __qseecom_send_command,
+	.qseecom_start_app = __qseecom_start_app,
+	.qseecom_shutdown_app = __qseecom_shutdown_app,
+	.qseecom_process_listener_from_smcinvoke =
+		__qseecom_process_listener_from_smcinvoke,
+};
+
+int get_qseecom_kernel_fun_ops(void)
+{
+	return provide_qseecom_kernel_fun_ops(&qseecom_driver_ops);
+}

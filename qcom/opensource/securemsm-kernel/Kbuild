@@ -32,7 +32,10 @@ include $(SSG_MODULE_ROOT)/config/sec-kernel_defconfig_smcinvoke.conf
 LINUXINCLUDE += -include $(SSG_MODULE_ROOT)/config/sec-kernel_defconfig_smcinvoke.h
 
 obj-$(CONFIG_QCOM_SMCINVOKE) += smcinvoke_dlkm.o
-ifneq ($(CONFIG_QCOM_SI_CORE), y)
+ifeq ($(CONFIG_ARCH_WAIPIO), y)
+    smcinvoke_dlkm-objs := smcinvoke/legacy/smcinvoke_kernel.o
+    smcinvoke_dlkm-objs += smcinvoke/legacy/smcinvoke.o
+else ifneq ($(CONFIG_QCOM_SI_CORE), y)
     smcinvoke_dlkm-objs := smcinvoke/compat/smcinvoke_kernel.o
     smcinvoke_dlkm-objs += smcinvoke/compat/smcinvoke.o
 else

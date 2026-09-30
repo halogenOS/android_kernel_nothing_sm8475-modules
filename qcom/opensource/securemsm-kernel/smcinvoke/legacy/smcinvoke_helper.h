@@ -8,7 +8,7 @@
 #include <linux/types.h>
 #include <linux/firmware.h>
 #include <linux/qtee_shmbridge.h>
-#include <soc/qcom/smci_object.h>
+#include "smci_object.h"
 
 int smcinvoke_release_from_kernel_client(int fd);
 
@@ -16,5 +16,7 @@ int get_root_fd(int *root_fd);
 
 int process_invoke_request_from_kernel_client(
 		int fd, struct smcinvoke_cmd_req *req);
+
+int get_qseecom_kernel_fun_ops(void);
 
 #endif /* __SMCINVOKE_HELPER_H */

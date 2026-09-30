@@ -6,7 +6,7 @@
 #ifndef __SMCI_OPENER_H
 #define __SMCI_OPENER_H
 
-#include <soc/qcom/smci_object.h>
+#include "smci_object.h"
 
 /** 0 is not a valid service ID. */
 #define SMCI_OPENER_INVALID_ID UINT32_C(0)

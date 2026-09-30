@@ -6,7 +6,7 @@
 #ifndef __SMCI_QSEECOMCOMPAT_H
 #define __SMCI_QSEECOMCOMPAT_H
 
-#include <soc/qcom/smci_object.h>
+#include "smci_object.h"
 
 #define SMCI_QSEECOMCOMPAT_ERROR_APP_UNAVAILABLE INT32_C(10)
 #define SMCI_QSEECOMCOMPAT_OP_SENDREQUEST 0
