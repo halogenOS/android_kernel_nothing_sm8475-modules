@@ -17,6 +17,8 @@ int get_root_fd(int *root_fd);
 int process_invoke_request_from_kernel_client(
 		int fd, struct smcinvoke_cmd_req *req);
 
+#if !IS_ENABLED(CONFIG_QSEECOM)
 int get_qseecom_kernel_fun_ops(void);
+#endif
 
 #endif /* __SMCINVOKE_HELPER_H */

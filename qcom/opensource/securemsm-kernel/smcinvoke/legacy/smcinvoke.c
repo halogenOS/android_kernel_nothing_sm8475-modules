@@ -2877,9 +2877,11 @@ static int smcinvoke_probe(struct platform_device *pdev)
 	}
 	smcinvoke_pdev = pdev;
 
+#if !IS_ENABLED(CONFIG_QSEECOM)
 	rc = get_qseecom_kernel_fun_ops();
 	if (rc)
 		pr_err("failed to provide qseecom kernel func ops %d\n", rc);
+#endif
 
 	return 0;
 

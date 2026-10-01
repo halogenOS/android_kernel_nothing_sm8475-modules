@@ -308,6 +308,8 @@ int32_t get_client_env_object(struct smci_object *client_env_obj)
 }
 EXPORT_SYMBOL(get_client_env_object);
 
+#if !IS_ENABLED(CONFIG_QSEECOM)
+
 static int load_app(struct qseecom_compat_context *cxt, const char *app_name)
 {
 	size_t fw_size = 0;
@@ -490,3 +492,4 @@ int get_qseecom_kernel_fun_ops(void)
 {
 	return provide_qseecom_kernel_fun_ops(&qseecom_driver_ops);
 }
+#endif
