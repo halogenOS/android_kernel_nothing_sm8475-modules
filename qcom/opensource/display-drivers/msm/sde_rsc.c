@@ -1802,6 +1802,16 @@ static int sde_rsc_probe(struct platform_device *pdev)
 		goto sde_rsc_fail;
 	}
 
+	/*
+	 * The bootloader can leave the GDSC under hardware control; take it back
+	 * to software control first, as msm-5.10 did, so the later mode 2 entry
+	 * starts from the state it expects.
+	 */
+	ret = regulator_set_mode(rsc->fs, REGULATOR_MODE_NORMAL);
+	if (ret)
+		pr_err("current vdd reg mode:%d, vdd reg normal mode set failed ret:%d\n",
+				regulator_get_mode(rsc->fs), ret);
+
 	ret = regulator_enable(rsc->fs);
 	if (ret) {
 		pr_err("sde rsc: fs on failed ret:%d\n", ret);
