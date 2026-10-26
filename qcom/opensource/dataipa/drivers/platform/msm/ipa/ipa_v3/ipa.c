@@ -12317,6 +12317,10 @@ void ipa_pc_qmp_enable(void)
 
 	IPADBG("Enter\n");
 
+	/* Platforms whose AOP takes no IPA power collapse vote name no mailbox */
+	if (!of_property_present(ipa3_ctx->master_pdev->dev.of_node, "mboxes"))
+		return;
+
 	/* prepare the mailbox struct */
 	mbox_data->mbox_client.dev = &ipa3_ctx->master_pdev->dev;
 	mbox_data->mbox_client.tx_block = true;
