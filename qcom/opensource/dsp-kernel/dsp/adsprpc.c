@@ -7995,7 +7995,7 @@ static void  fastrpc_print_debug_data(int cid)
 				count <= gmsg_log_iter; i--, count++) {
 			rsp = &chan->gmsg_log.rx_msgs[i].rsp;
 			len += scnprintf(gmsg_log_rx + len, MD_GMSG_BUFFER - len,
-					"ctx: 0x%x, retval: %d, flags: %d, early_wake_time: %d, version: %d\n",
+					"ctx: 0x%llx, retval: %d, flags: %d, early_wake_time: %d, version: %d\n",
 					rsp->ctx, rsp->retval, rsp->flags,
 					rsp->early_wake_time, rsp->version);
 		}
@@ -8006,7 +8006,7 @@ static void  fastrpc_print_debug_data(int cid)
 				i--, count++) {
 			tx_msg = &chan->gmsg_log.tx_msgs[i];
 			len += scnprintf(gmsg_log_tx + len, MD_GMSG_BUFFER - len,
-					"pid: %d, tid: %d, ctx: 0x%x, handle: 0x%x, sc: 0x%x, addr: 0x%x, size:%d\n",
+					"pid: %d, tid: %d, ctx: 0x%llx, handle: 0x%x, sc: 0x%x, addr: 0x%llx, size:%llu\n",
 					tx_msg->msg.pid,
 					tx_msg->msg.tid,
 					tx_msg->msg.invoke.header.ctx,
@@ -8102,7 +8102,7 @@ static int fastrpc_restart_notifier_cb(struct notifier_block *nb,
 			mutex_unlock(&me->channel[cid].smd_mutex);
 			ktime_get_real_ts64(&startT);
 			fastrpc_ramdump_collection(cid);
-			pr_info("adsprpc: %s: fastrpc ramdump finished in %lu (us)\n",
+			pr_info("adsprpc: %s: fastrpc ramdump finished in %lld (us)\n",
 				__func__, getnstimediff(&startT));
 		}
 		break;
@@ -9267,7 +9267,7 @@ static int __init fastrpc_device_init(void)
 			}
 		}
 		if (IS_ERR_OR_NULL(me->channel[i].handle))
-			pr_warn("adsprpc: %s: SSR notifier register failed for %s with err %d\n",
+			pr_warn("adsprpc: %s: SSR notifier register failed for %s with err %ld\n",
 				__func__, gcinfo[i].subsys,
 				PTR_ERR(me->channel[i].handle));
 		else
