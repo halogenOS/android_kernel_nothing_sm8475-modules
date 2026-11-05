@@ -71,7 +71,7 @@ static void print_internal_buffer(u32 tag, const char *str,
 	} else {
 		dprintk(tag,
 		"%s: %x : idx %2d fd %d off %d size %d iova %#x",
-		str, hash32_ptr(inst->session), cbuf->fd,
+		str, hash32_ptr(inst->session), cbuf->smem->bitmap_index, cbuf->fd,
 		cbuf->offset, cbuf->size, cbuf->smem->device_addr);
 	}
 }

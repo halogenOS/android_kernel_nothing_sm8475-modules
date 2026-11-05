@@ -221,13 +221,13 @@ int msm_cvp_mmrm_set_value_in_range(struct iris_hfi_device *device,
 	data.flags = 0;		/* Not MMRM_CLIENT_DATA_FLAG_RESERVE_ONLY */
 
 	dprintk(CVP_PWR,
-		"%s: set clock rate to min %u cur %u: %d\n",
+		"%s: set clock rate to min %lu cur %lu: %d\n",
 		__func__, val.min, val.cur, rc);
 
 	rc = __mmrm_client_set_value_in_range(device->mmrm_cvp, &data, &val);
 	if (rc) {
 		dprintk(CVP_ERR,
-			"%s: Failed to set clock rate to min %lu cur %u: %d\n",
+			"%s: Failed to set clock rate to min %lu cur %lu: %d\n",
 			__func__, val.min, val.cur, rc);
 	}
 	return rc;

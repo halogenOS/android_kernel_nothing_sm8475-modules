@@ -925,7 +925,7 @@ static int eva_fastrpc_dev_map_dma(struct fastrpc_device *frpc_device,
 		frpc_map_buf.attrs = 0;
 
 		dprintk(CVP_DSP,
-			"%s frpc_map_buf size %d, dma_buf %pK, map %pK, 0x%x\n",
+			"%s frpc_map_buf size %zu, dma_buf %pK, map %pK, 0x%lx\n",
 			__func__, frpc_map_buf.size, frpc_map_buf.buf,
 			&frpc_map_buf, (unsigned long)&frpc_map_buf);
 		rc = __fastrpc_driver_invoke(frpc_device, FASTRPC_DEV_MAP_DMA,
@@ -1079,7 +1079,7 @@ static int eva_fastrpc_driver_register(uint32_t handle)
 		init_completion(&frpc_node->fastrpc_probe_completion);
 
 		mutex_lock(&me->fastrpc_driver_list.lock);
-		dprintk(CVP_DSP, "Add frpc node 0x%x to list\n", frpc_node);
+		dprintk(CVP_DSP, "Add frpc node %p to list\n", frpc_node);
 		list_add_tail(&frpc_node->list, &me->fastrpc_driver_list.list);
 		mutex_unlock(&me->fastrpc_driver_list.lock);
 		INIT_MSM_CVP_LIST(&frpc_node->dsp_sessions);
