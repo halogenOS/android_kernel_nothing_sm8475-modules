@@ -6459,7 +6459,7 @@ static ssize_t fastrpc_debugfs_read(struct file *filp, char __user *buffer,
 		hlist_for_each_entry_safe(buf, n, &fl->remote_bufs, hn_rem) {
 			len += scnprintf(fileinfo + len,
 				DEBUGFS_SIZE - len,
-				"0x%-17p|0x%-17llX|%-19zu|0x%-17llX\n",
+				"0x%-17p|0x%-17llX|%-19zu|0x%-17X\n",
 				buf->virt, (uint64_t)buf->phys, buf->size, buf->flags);
 		}
 
@@ -6837,7 +6837,7 @@ int fastrpc_get_info(struct fastrpc_file *fl, uint32_t *info)
 		mutex_unlock(&fl->apps->channel[cid].smd_mutex);
 		if (err == -EUSERS) {
 			ADSPRPC_WARN(
-				"max concurrent sessions limit (%d) already reached on %s err %d\n",
+				"max concurrent sessions limit (%llu) already reached on %s err %d\n",
 				chan->sesscount, chan->subsys, err);
 		}
 		if (err)
