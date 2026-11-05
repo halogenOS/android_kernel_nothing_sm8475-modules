@@ -2939,7 +2939,7 @@ static int put_args(uint32_t kernel, struct smq_invoke_ctx *ctx,
 				rpra[i].buf.len);
 			if (err) {
 				ADSPRPC_ERR(
-					"Invalid size 0x%llx for output argument %d ret %ld\n",
+					"Invalid size 0x%llx for output argument %d ret %d\n",
 					rpra[i].buf.len, i+1, err);
 				err = -EFAULT;
 				goto bail;
@@ -3024,7 +3024,7 @@ static void inv_args(struct smq_invoke_ctx *ctx)
 					dma_buf_end_cpu_access(map->buf,
 						DMA_TO_DEVICE);
 					ADSPRPC_DEBUG(
-						"sc 0x%x pv 0x%llx, mend 0x%llx mstart 0x%llx, len %zu size %zu\n",
+						"sc 0x%x pv 0x%llx, mend 0x%lx mstart 0x%lx, len %llu size %zu\n",
 						sc, rpra[over].buf.pv,
 						ctx->overps[i]->mend,
 						ctx->overps[i]->mstart,
@@ -3062,7 +3062,7 @@ static void inv_args(struct smq_invoke_ctx *ctx)
 						DMA_TO_DEVICE, offset,
 						inv_len);
 					ADSPRPC_DEBUG(
-						"sc 0x%x vm_start 0x%llx pv 0x%llx, offset 0x%llx, mend 0x%llx mstart 0x%llx, len %zu size %zu\n",
+						"sc 0x%x vm_start 0x%lx pv 0x%llx, offset 0x%lx, mend 0x%lx mstart 0x%lx, len %llu size %zu\n",
 						sc, vma->vm_start,
 						rpra[over].buf.pv,
 						offset, ctx->overps[i]->mend,
@@ -4756,7 +4756,7 @@ static int fastrpc_send_cpuinfo_to_dsp(struct fastrpc_file *fl)
 	if (err) {
 		err = -ECHRNG;
 		ADSPRPC_ERR(
-			"invalid channel 0x%zx set for session\n",
+			"invalid channel 0x%x set for session\n",
 			cid);
 		goto bail;
 	}
@@ -5165,7 +5165,7 @@ static int fastrpc_mmap_on_dsp(struct fastrpc_file *fl, uint32_t flags,
 		if (err) {
 			err = -ECHRNG;
 			ADSPRPC_ERR(
-				"invalid channel 0x%zx set for session\n",
+				"invalid channel 0x%x set for session\n",
 				cid);
 			goto bail;
 		}
@@ -5231,7 +5231,7 @@ static int fastrpc_munmap_on_dsp_rh(struct fastrpc_file *fl, uint64_t phys,
 	if (err) {
 		err = -ECHRNG;
 		ADSPRPC_ERR(
-			"invalid channel 0x%zx set for session\n",
+			"invalid channel 0x%x set for session\n",
 			cid);
 		goto bail;
 	}
@@ -5686,7 +5686,7 @@ int fastrpc_internal_mem_map(struct fastrpc_file *fl,
 		fastrpc_mmap_add_global(map);
 bail:
 	if (err) {
-		ADSPRPC_ERR("failed to map fd %d, len 0x%x, flags %d, map %pK, err %d\n",
+		ADSPRPC_ERR("failed to map fd %d, len 0x%zx, flags %d, map %pK, err %d\n",
 			ud->m.fd, ud->m.length, ud->m.flags, map, err);
 		if (map) {
 			mutex_lock(&fl->map_mutex);
@@ -6070,7 +6070,7 @@ static int fastrpc_session_alloc_secure_memory(
 	mutex_unlock(&chan->smd_mutex);
 	if (err == -EUSERS) {
 		ADSPRPC_WARN(
-			"max concurrent sessions limit (%d) already reached on %s err %d\n",
+			"max concurrent sessions limit (%llu) already reached on %s err %d\n",
 			chan->sesscount, chan->subsys, err);
 	}
 	return err;
@@ -6292,13 +6292,13 @@ static ssize_t fastrpc_debugfs_read(struct file *filp, char __user *buffer,
 			len += scnprintf(fileinfo + len,
 				DEBUGFS_SIZE - len, "%-7s", chan->subsys);
 			len += scnprintf(fileinfo + len,
-				DEBUGFS_SIZE - len, "|%-10u",
+				DEBUGFS_SIZE - len, "|%-10llu",
 				chan->sesscount);
 			len += scnprintf(fileinfo + len,
 				DEBUGFS_SIZE - len, "|%-15d",
 				chan->subsystemstate);
 			len += scnprintf(fileinfo + len,
-				DEBUGFS_SIZE - len, "|%-9u",
+				DEBUGFS_SIZE - len, "|%-9llu",
 				chan->ssrcount);
 			for (j = 0; j < chan->sesscount; j++)
 				sess_used += chan->session[j].used;
@@ -6360,7 +6360,7 @@ static ssize_t fastrpc_debugfs_read(struct file *filp, char __user *buffer,
 		len += scnprintf(fileinfo + len, DEBUGFS_SIZE - len,
 			"%s %7s %d\n", "sessionid", ":", fl->sessionid);
 		len += scnprintf(fileinfo + len, DEBUGFS_SIZE - len,
-			"%s %8s %u\n", "ssrcount", ":", fl->ssrcount);
+			"%s %8s %llu\n", "ssrcount", ":", fl->ssrcount);
 		len += scnprintf(fileinfo + len, DEBUGFS_SIZE - len,
 			"%s %14s %d\n", "pd", ":", fl->pd);
 		len += scnprintf(fileinfo + len, DEBUGFS_SIZE - len,
@@ -6397,7 +6397,7 @@ static ssize_t fastrpc_debugfs_read(struct file *filp, char __user *buffer,
 		mutex_lock(&fl->map_mutex);
 		hlist_for_each_entry_safe(map, n, &fl->maps, hn) {
 			len += scnprintf(fileinfo + len, DEBUGFS_SIZE - len,
-				"0x%-20lX|0x%-20llX|0x%-20zu|0x%-17llX\n\n",
+				"0x%-20lX|0x%-20llX|0x%-20zu|0x%-17X\n\n",
 				map->va, map->phys,
 				map->size, map->flags);
 		}
@@ -6443,7 +6443,7 @@ static ssize_t fastrpc_debugfs_read(struct file *filp, char __user *buffer,
 		hlist_for_each_entry_safe(buf, n, &fl->cached_bufs, hn) {
 			len += scnprintf(fileinfo + len,
 				DEBUGFS_SIZE - len,
-				"0x%-17p|0x%-17llX|%-19zu|0x%-17llX\n",
+				"0x%-17p|0x%-17llX|%-19zu|0x%-17X\n",
 				buf->virt, (uint64_t)buf->phys, buf->size, buf->flags);
 		}
 
