@@ -2078,7 +2078,7 @@ static int sde_connector_atomic_set_property(struct drm_connector *connector,
 			memset(&c_conn->previous_misr_sign, 0, sizeof(struct sde_misr_sign));
 		break;
 	case CONNECTOR_PROP_FINGER_FLAG:
-		SDE_ERROR_CONN(c_conn, "set finger flag: %d\n", val);
+		SDE_ERROR_CONN(c_conn, "set finger flag: %llu\n", val);
 		if (c_conn->finger_flag != val) {
 			c_conn->finger_flag = val;
 			c_conn->fingerlayer_dirty = true;
@@ -3216,7 +3216,7 @@ static ssize_t store_skip_frame_mode(struct kobject *kobj,struct kobj_attribute 
 		return rc;
 
 	if (90 == nt_cur_refresh_rate || 60 == nt_cur_refresh_rate) {
-		SDE_ERROR("current refresh rate: %d, set to index %d failed\n", nt_cur_refresh_rate, refresh_rate_index);
+		SDE_ERROR("current refresh rate: %d, set to index %lu failed\n", nt_cur_refresh_rate, refresh_rate_index);
 		return -EINVAL;
 	}
 
@@ -3226,7 +3226,7 @@ static ssize_t store_skip_frame_mode(struct kobject *kobj,struct kobj_attribute 
 		return -EINVAL;
 	}
 
-	SDE_ERROR("set refresh rate, index: %d\n", refresh_rate_index);
+	SDE_ERROR("set refresh rate, index: %lu\n", refresh_rate_index);
 
 	return size;
 }
