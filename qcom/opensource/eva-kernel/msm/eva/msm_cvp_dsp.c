@@ -371,10 +371,10 @@ static void cvp_dsp_rpmsg_remove(struct rpmsg_device *rpdev)
 				delete_dsp_session(inst, frpc_node);
 			}
 
-			dprintk(CVP_DSP, "%s DEINIT_MSM_CVP_LIST 0x%x\n",
-					__func__, frpc_node->dsp_sessions);
+			dprintk(CVP_DSP, "%s DEINIT_MSM_CVP_LIST %p\n",
+					__func__, &frpc_node->dsp_sessions);
 			DEINIT_MSM_CVP_LIST(&frpc_node->dsp_sessions);
-			dprintk(CVP_DSP, "%s list_del fastrpc node 0x%x\n",
+			dprintk(CVP_DSP, "%s list_del fastrpc node %p\n",
 					__func__, frpc_node);
 			list_del(&frpc_node->list);
 			__fastrpc_driver_unregister(
@@ -417,7 +417,7 @@ static int cvp_dsp_rpmsg_callback(struct rpmsg_device *rpdev,
 			len == sizeof(struct cvp_dsp2cpu_cmd_msg)) {
 		if (me->pending_dsp2cpu_cmd.type != CVP_INVALID_RPMSG_TYPE) {
 			dprintk(CVP_ERR,
-				"%s: DSP2CPU cmd:%d pending %d %d expect %d\n",
+				"%s: DSP2CPU cmd:%d pending %d %d expect %zu\n",
 					__func__, rsp->type,
 				me->pending_dsp2cpu_cmd.type, len,
 				sizeof(struct cvp_dsp2cpu_cmd_msg));
@@ -1385,7 +1385,7 @@ static void __dsp_cvp_sess_create(struct cvp_dsp_cmd_msg *cmd)
 		dprintk(CVP_WARN, "%s incorrect pid\n", __func__);
 		goto fail_get_pid;
 	}
-	dprintk(CVP_DSP, "%s get pid_s 0x%x from pidA 0x%x\n", __func__,
+	dprintk(CVP_DSP, "%s get pid_s %p from pidA 0x%x\n", __func__,
 			pid_s, inst->process_id);
 
 	task = get_pid_task(pid_s, PIDTYPE_TGID);
@@ -1513,7 +1513,7 @@ static void __dsp_cvp_power_req(struct cvp_dsp_cmd_msg *cmd)
 			dsp2cpu_cmd->session_cpu_low);
 
 	if (!inst || !is_cvp_inst_valid(inst)) {
-		dprintk(CVP_ERR, "%s incorrect session ID %llx\n", __func__, inst);
+		dprintk(CVP_ERR, "%s incorrect session ID %p\n", __func__, inst);
 		cmd->ret = -1;
 		goto dsp_fail_power_req;
 	}

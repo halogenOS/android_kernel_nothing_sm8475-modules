@@ -102,7 +102,7 @@ int md_eva_static_dump_register(const char *name, u64 virt, u64 phys, u64 size)
 		} else {
 			dprintk(CVP_INFO,
 				"add region success for \"%s\" with virt addr:\
-				0x%x, phy addr: 0x%x, size: %d",
+				0x%llx, phy addr: 0x%llx, size: %llu",
 				temp_node->md_entry.name, temp_node->md_entry.virt_addr,
 				temp_node->md_entry.phys_addr, temp_node->md_entry.size);
 
