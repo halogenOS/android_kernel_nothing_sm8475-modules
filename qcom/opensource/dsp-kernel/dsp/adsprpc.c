@@ -573,7 +573,7 @@ static inline void fastrpc_update_txmsg_buf(struct smq_msg *msg,
 	spin_unlock_irqrestore(&chan->gmsg_log.lock, flags);
 bail:
 	if (err)
-		ADSPRPC_ERR("adsprpc: %s: unable to update txmsg buf (err %d) for ctx: 0x%x\n",
+		ADSPRPC_ERR("adsprpc: %s: unable to update txmsg buf (err %d) for ctx: 0x%llx\n",
 			__func__, err, ctx->msg.invoke.header.ctx);
 }
 
@@ -755,7 +755,7 @@ skip_buf_cache:
 		if (err) {
 			err = -ECHRNG;
 			ADSPRPC_ERR(
-				"invalid channel 0x%zx set for session\n",
+				"invalid channel 0x%x set for session\n",
 				cid);
 			goto bail;
 		}
@@ -1285,7 +1285,7 @@ static int fastrpc_mmap_create(struct fastrpc_file *fl, int fd, struct dma_buf *
 		}
 	} else if (mflags == FASTRPC_MAP_FD_NOMAP) {
 		if (map->attr & FASTRPC_ATTR_KEEP_MAP) {
-			ADSPRPC_ERR("Invalid attribute 0x%x for fd %d\n", map->attr, fd);
+			ADSPRPC_ERR("Invalid attribute 0x%lx for fd %d\n", map->attr, fd);
 			err = -EINVAL;
 			goto bail;
 		}
@@ -1796,7 +1796,7 @@ static int context_build_overlap(struct smq_invoke_ctx *ctx)
 			if (err) {
 				err = -EFAULT;
 				ADSPRPC_ERR(
-					"Invalid address 0x%llx and size %zu\n",
+					"Invalid address 0x%lx and size %zu\n",
 					(uintptr_t)lpra[i].buf.pv,
 					lpra[i].buf.len);
 				goto bail;
@@ -2065,7 +2065,7 @@ static void context_free(struct smq_invoke_ctx *ctx)
 	VERIFY(err, VALID_FASTRPC_CID(cid));
 	if (err) {
 		ADSPRPC_ERR(
-			"invalid channel 0x%zx set for session\n",
+			"invalid channel 0x%x set for session\n",
 								cid);
 		return;
 	}
@@ -2622,7 +2622,7 @@ static int get_args(uint32_t kernel, struct smq_invoke_ctx *ctx)
 		}
 		if (templen > DEBUG_PRINT_SIZE_LIMIT)
 			ADSPRPC_WARN(
-				"user passed non ion buffer size %zu, mend 0x%llx mstart 0x%llx, sc 0x%x  handle 0x%x\n",
+				"user passed non ion buffer size %zu, mend 0x%lx mstart 0x%lx, sc 0x%x  handle 0x%x\n",
 				templen, mend, mstart, sc, ctx->handle);
 		copylen += templen;
 	}
@@ -2694,7 +2694,7 @@ static int get_args(uint32_t kernel, struct smq_invoke_ctx *ctx)
 				if (err) {
 					up_read(&current->mm->mmap_lock);
 					ADSPRPC_ERR(
-						"buffer VA invalid for fd %d, IPA 0x%llx, VA 0x%llx, vma start 0x%llx\n",
+						"buffer VA invalid for fd %d, IPA 0x%llx, VA 0x%lx, vma start 0x%lx\n",
 						map->fd, map->phys, map->va, vma->vm_start);
 					err = -EFAULT;
 					goto bail;
@@ -2704,7 +2704,7 @@ static int get_args(uint32_t kernel, struct smq_invoke_ctx *ctx)
 				VERIFY(err, offset + len <= (uintptr_t)map->size);
 				if (err) {
 					ADSPRPC_ERR(
-						"buffer address is invalid for the fd passed for %d address 0x%llx and size %zu\n",
+						"buffer address is invalid for the fd passed for %d address 0x%lx and size %zu\n",
 						i, (uintptr_t)lpra[i].buf.pv,
 						lpra[i].buf.len);
 					err = -EFAULT;
@@ -2724,7 +2724,7 @@ static int get_args(uint32_t kernel, struct smq_invoke_ctx *ctx)
 					(map->phys + map->size)) {
 				err = -EFAULT;
 				ADSPRPC_ERR(
-					"Invalid buffer addr 0x%llx len 0x%zx IPA 0x%llx size 0x%llx fd %d\n",
+					"Invalid buffer addr 0x%llx len 0x%zx IPA 0x%llx size 0x%zx fd %d\n",
 					buf, len, map->phys, map->size, map->fd);
 				goto bail;
 			}
@@ -2811,7 +2811,7 @@ static int get_args(uint32_t kernel, struct smq_invoke_ctx *ctx)
 		}
 		if (len > DEBUG_PRINT_SIZE_LIMIT)
 			ADSPRPC_DEBUG(
-				"copied non ion buffer sc 0x%x pv 0x%llx, mend 0x%llx mstart 0x%llx, len %zu\n",
+				"copied non ion buffer sc 0x%x pv 0x%llx, mend 0x%lx mstart 0x%lx, len %zu\n",
 				sc, rpra[i].buf.pv,
 				ctx->overps[oix]->mend,
 				ctx->overps[oix]->mstart, len);
@@ -2843,7 +2843,7 @@ static int get_args(uint32_t kernel, struct smq_invoke_ctx *ctx)
 					dma_buf_end_cpu_access(map->buf,
 						DMA_TO_DEVICE);
 					ADSPRPC_DEBUG(
-						"sc 0x%x pv 0x%llx, mend 0x%llx mstart 0x%llx, len %zu size %zu\n",
+						"sc 0x%x pv 0x%llx, mend 0x%lx mstart 0x%lx, len %llu size %zu\n",
 						sc, rpra[i].buf.pv,
 						ctx->overps[oix]->mend,
 						ctx->overps[oix]->mstart,
@@ -2880,7 +2880,7 @@ static int get_args(uint32_t kernel, struct smq_invoke_ctx *ctx)
 						map->buf, DMA_TO_DEVICE, offset,
 						flush_len);
 					ADSPRPC_DEBUG(
-						"sc 0x%x vm_start 0x%llx pv 0x%llx, offset 0x%llx, mend 0x%llx mstart 0x%llx, len %zu size %zu\n",
+						"sc 0x%x vm_start 0x%lx pv 0x%llx, offset 0x%lx, mend 0x%lx mstart 0x%lx, len %llu size %zu\n",
 						sc, vma->vm_start,
 						rpra[i].buf.pv, offset,
 						ctx->overps[oix]->mend,
