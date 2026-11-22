@@ -1042,6 +1042,7 @@ static int _sde_connector_update_finger_hbm_status(
 				struct drm_connector *connector)
 {
         bool is_aosp;
+	bool backlight_at_fod_level;
 	bool status;
 	struct sde_connector *c_conn;
 	struct sde_connector_state *c_state;
@@ -1076,8 +1077,8 @@ static int _sde_connector_update_finger_hbm_status(
 		return 0;
 	}
 
-	if (display->panel->bl_config.real_bl_level >= display->panel->bl_config.bl_hbm_level)
-	        return 0;
+	backlight_at_fod_level = display->panel->bl_config.real_bl_level >=
+				 display->panel->bl_config.bl_hbm_level;
 
 	SDE_ATRACE_BEGIN("_sde_connector_update_finger_hbm_statuss");
         if (is_aosp) {
@@ -1100,9 +1101,11 @@ static int _sde_connector_update_finger_hbm_status(
 			mutex_unlock(&c_conn->lock);
 			c_conn->last_panel_power_mode = SDE_MODE_DPMS_ON;
 		}
-		update_hbm_brightness = true;
-		sde_backlight_device_update_status(c_conn->bl_device);
-		update_hbm_brightness = false;
+		if (!backlight_at_fod_level) {
+			update_hbm_brightness = true;
+			sde_backlight_device_update_status(c_conn->bl_device);
+			update_hbm_brightness = false;
+		}
 		/*wait for VBLANK */
 		//sde_encoder_wait_for_event(c_conn->encoder, MSM_ENC_VBLANK);
 	} else {
